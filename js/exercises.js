@@ -1,3 +1,4 @@
+// exercise data used by the library, log and assistant
 const EXERCISES = [
   {
     name: "Bench Press", group: "Chest", equipment: "Barbell", level: "Intermediate",

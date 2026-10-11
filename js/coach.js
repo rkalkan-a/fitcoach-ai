@@ -1,3 +1,4 @@
+// coach logic. built-in answers work offline, Claude is used if an API key is saved
 const Coach = (() => {
   const KEY_STORAGE = "fitcoach.apiKey";
   const MODEL = "claude-opus-5-5";
@@ -91,6 +92,7 @@ const Coach = (() => {
     return items.map((item) => `- ${item}`).join("\n");
   }
 
+  // suggests the muscle group that has gone the longest without training
   function nextWorkout(workouts) {
     const lastTrained = {};
     for (const entry of workouts) {
@@ -214,6 +216,7 @@ const Coach = (() => {
       ]);
   }
 
+  // order matters here - pain questions get checked first
   function builtInReply(text, workouts) {
     const exercise = findExercise(text);
     if (PAIN_WORDS.test(text) || RED_FLAGS.test(text)) return injuryAnswer(text);
@@ -267,6 +270,7 @@ const Coach = (() => {
         "x-api-key": getKey(),
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "server-side-fallback-2026-07-01",
+        // needed to call the API straight from the browser
         "anthropic-dangerous-direct-browser-access": "true"
       },
       body: JSON.stringify({

@@ -1,3 +1,4 @@
+// svg bar and line charts for the dashboard
 const Charts = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const W = 600;
@@ -11,6 +12,7 @@ const Charts = (() => {
     return node;
   }
 
+  // rounds the y axis max up to a nice number
   function niceMax(value) {
     if (value <= 0) return 10;
     const power = 10 ** Math.floor(Math.log10(value));

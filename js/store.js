@@ -1,3 +1,4 @@
+// localStorage helpers and stats used by every page
 const FC = (() => {
   const KEY = "fitcoach.workouts.v1";
 
@@ -46,6 +47,7 @@ const FC = (() => {
     return toISO(new Date());
   }
 
+  // weeks start on Monday
   function weekStart(date) {
     const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
@@ -124,6 +126,7 @@ const FC = (() => {
     return streak;
   }
 
+  // fake push/pull/legs data for the demo button
   function loadSample() {
     const plan = [
       { offset: 0, lifts: [["Bench Press", 3, 8, 135, 5], ["Overhead Press", 3, 8, 75, 2.5], ["Incline Dumbbell Press", 3, 10, 40, 2.5], ["Triceps Pushdown", 3, 12, 40, 2.5]] },
@@ -156,6 +159,7 @@ const FC = (() => {
     save(list);
   }
 
+  // shortcut for creating elements: el("p", { class: "muted" }, "text")
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
     for (const [name, value] of Object.entries(attrs)) {
