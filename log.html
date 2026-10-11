@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Log exercises, sets, reps and weight, and review your workout history.">
+  <title>Workout Log | FitCoach AI</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 7v10M18 7v10M2.5 10v4M21.5 10v4M6 12h12"/></svg>
+        </span>
+        FitCoach <em>AI</em>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="log.html" aria-current="page">Workout Log</a></li>
+          <li><a href="assistant.html">AI Assistant</a></li>
+          <li><a href="library.html">Exercise Library</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Workout Log</h1>
+        <p>Record each exercise you do, then review your history below.</p>
+      </div>
+    </div>
+
+    <div class="grid log-layout">
+      <section class="card log-form" aria-labelledby="form-title">
+        <h2 id="form-title">Add an exercise</h2>
+        <form id="log-form" class="stack" novalidate>
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required>
+          </div>
+          <div class="field">
+            <label for="exercise">Exercise</label>
+            <input type="text" id="exercise" name="exercise" list="exercise-options" placeholder="e.g. Bench Press" autocomplete="off" required>
+            <datalist id="exercise-options"></datalist>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="sets">Sets</label>
+              <input type="number" id="sets" name="sets" min="1" max="20" value="3" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="reps">Reps</label>
+              <input type="number" id="reps" name="reps" min="1" max="200" value="8" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="weight">Weight (lb)</label>
+              <input type="number" id="weight" name="weight" min="0" max="2000" step="0.5" value="0" inputmode="decimal" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="notes">Notes <span class="muted">(optional)</span></label>
+            <input type="text" id="notes" name="notes" maxlength="120" placeholder="How did it feel?">
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button class="btn" type="submit">Add to log</button>
+          <p class="muted">Use 0 lb for bodyweight exercises.</p>
+        </form>
+      </section>
+
+      <section aria-labelledby="history-title">
+        <div class="card-head">
+          <h2 id="history-title">History</h2>
+          <div class="field">
+            <label class="visually-hidden" for="filter">Filter by exercise</label>
+            <select id="filter"><option value="">All exercises</option></select>
+          </div>
+        </div>
+        <div id="history" class="stack"></div>
+        <div id="history-empty" class="empty" hidden>
+          <p>Nothing logged yet. Add your first exercise with the form.</p>
+        </div>
+        <p id="clear-row" hidden><button id="clear" class="btn btn-danger btn-small" type="button">Clear all data</button></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>FitCoach AI &middot; CPSC 349 Final Project &middot; Ronan Kalkan</span>
+      <span>Your data is stored only in this browser.</span>
+    </div>
+  </footer>
+
+  <script src="js/exercises.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/log.js"></script>
+</body>
+</html>

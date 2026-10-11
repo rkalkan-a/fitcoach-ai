@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FitCoach AI dashboard: a summary of your recent workouts and overall progress.">
+  <title>Dashboard | FitCoach AI</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 7v10M18 7v10M2.5 10v4M21.5 10v4M6 12h12"/></svg>
+        </span>
+        FitCoach <em>AI</em>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html" aria-current="page">Dashboard</a></li>
+          <li><a href="log.html">Workout Log</a></li>
+          <li><a href="assistant.html">AI Assistant</a></li>
+          <li><a href="library.html">Exercise Library</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">Welcome back</h1>
+        <p id="hero-text">Log your workouts, watch your progress, and ask your AI coach what to do next.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="log.html">Log a workout</a>
+        <a class="btn btn-ghost" href="assistant.html">Ask the coach</a>
+      </div>
+    </section>
+
+    <div id="empty" class="empty card" hidden>
+      <h2>No workouts yet</h2>
+      <p>Log your first session, or load six weeks of sample data to see how the dashboard works.</p>
+      <button id="load-sample" class="btn" type="button">Load sample data</button>
+    </div>
+
+    <div id="dashboard" hidden>
+      <section class="grid stats" aria-label="Summary">
+        <article class="card stat">
+          <div class="stat-label">This week</div>
+          <div class="stat-value" id="stat-week">0</div>
+          <div class="stat-note">workouts</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Weekly volume</div>
+          <div class="stat-value" id="stat-volume">0</div>
+          <div class="stat-note" id="stat-volume-note">lb lifted</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-note">weeks in a row</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Total workouts</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-note" id="stat-total-note">all time</div>
+        </article>
+      </section>
+
+      <div class="grid grid-2">
+        <section class="card" aria-labelledby="volume-title">
+          <div class="card-head">
+            <h2 id="volume-title">Weekly volume</h2>
+            <span class="badge">Last 8 weeks</span>
+          </div>
+          <div class="chart" id="volume-chart"></div>
+          <p class="muted">Volume = sets &times; reps &times; weight, in pounds.</p>
+        </section>
+
+        <section class="card" aria-labelledby="progress-title">
+          <div class="card-head">
+            <h2 id="progress-title">Strength progress</h2>
+            <div class="field">
+              <label class="visually-hidden" for="progress-exercise">Exercise</label>
+              <select id="progress-exercise"></select>
+            </div>
+          </div>
+          <div class="chart" id="progress-chart"></div>
+          <p class="muted" id="progress-note"></p>
+        </section>
+
+        <section class="card" aria-labelledby="recent-title">
+          <div class="card-head">
+            <h2 id="recent-title">Recent workouts</h2>
+            <a href="log.html">View all</a>
+          </div>
+          <ul class="session-list" id="recent"></ul>
+        </section>
+
+        <div class="stack">
+          <section class="card tip" aria-labelledby="tip-title">
+            <div class="card-head">
+              <h2 id="tip-title">Coach's suggestion</h2>
+              <span class="badge badge-accent">Based on your log</span>
+            </div>
+            <p id="tip-text"></p>
+            <ul id="tip-list"></ul>
+            <a class="btn btn-secondary" href="assistant.html?q=What%20should%20I%20train%20next%3F">Ask for details</a>
+          </section>
+
+          <section class="card" aria-labelledby="bests-title">
+            <h2 id="bests-title">Personal bests</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th scope="col">Exercise</th><th scope="col" class="num">Weight</th><th scope="col" class="num">Reps</th></tr>
+                </thead>
+                <tbody id="bests"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>FitCoach AI &middot; CPSC 349 Final Project &middot; Ronan Kalkan</span>
+      <span>Your data is stored only in this browser.</span>
+    </div>
+  </footer>
+
+  <script src="js/exercises.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/coach.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
