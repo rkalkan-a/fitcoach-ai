@@ -2,6 +2,7 @@
 const { el } = FC;
 let activeGroup = "All";
 
+// ---- muscle group buttons ----
 function renderChips() {
   document.getElementById("groups").replaceChildren(...["All", ...MUSCLE_GROUPS].map((group) =>
     el("button", {
@@ -11,6 +12,7 @@ function renderChips() {
   ));
 }
 
+// ---- exercise card ----
 function card(exercise) {
   const question = `How do I do a ${exercise.name} with good form?`;
   return el("article", { class: "card exercise" },
@@ -36,6 +38,8 @@ function card(exercise) {
   );
 }
 
+// ---- search and filter ----
+// runs on every keystroke
 function render() {
   const query = document.getElementById("search").value.trim().toLowerCase();
   const matches = EXERCISES.filter((exercise) => {

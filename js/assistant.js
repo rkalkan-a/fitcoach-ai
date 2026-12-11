@@ -7,6 +7,8 @@ const log = document.getElementById("chat-log");
 let messages = loadChat();
 let busy = false;
 
+// ---- chat history ----
+// kept in sessionStorage so it clears when the tab is closed
 function loadChat() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY));
@@ -20,6 +22,7 @@ function saveChat() {
   try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(messages)); } catch {}
 }
 
+// ---- formatting replies ----
 // messages are built with DOM nodes instead of innerHTML so typed text can't inject html
 function inline(text) {
   return text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((part) =>
@@ -52,12 +55,14 @@ function format(text) {
   return nodes;
 }
 
+// one chat bubble. user messages go in as plain text
 function bubble(message) {
   if (message.role === "user") return el("div", { class: "msg msg-user" }, message.content);
   if (message.role === "note") return el("div", { class: "msg msg-note" }, message.content);
   return el("div", { class: "msg msg-coach" }, ...format(message.content));
 }
 
+// ---- drawing the chat ----
 function render() {
   log.replaceChildren(bubble({ role: "assistant", content: GREETING }), ...messages.map(bubble));
   if (busy) {
@@ -68,6 +73,7 @@ function render() {
   document.getElementById("mode").textContent = Coach.getKey() ? "Live AI: Claude" : "Built-in coach";
 }
 
+// ---- sending a question ----
 async function ask(text) {
   const question = text.trim();
   if (!question || busy) return;
@@ -98,6 +104,7 @@ async function ask(text) {
   render();
 }
 
+// ---- chat buttons ----
 document.getElementById("chat-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = document.getElementById("chat-input");
@@ -106,6 +113,7 @@ document.getElementById("chat-form").addEventListener("submit", (event) => {
   input.focus();
 });
 
+// one listener for all the suggestion chips
 document.getElementById("suggestions").addEventListener("click", (event) => {
   if (event.target.matches(".chip")) ask(event.target.textContent);
 });
@@ -116,6 +124,8 @@ document.getElementById("new-chat").addEventListener("click", () => {
   render();
 });
 
+// ---- injury check-in ----
+// fill the body part dropdown
 document.getElementById("area").replaceChildren(...Object.keys(Coach.BODY_AREAS).map((area) =>
   el("option", { value: area }, area[0].toUpperCase() + area.slice(1))
 ));
@@ -124,6 +134,7 @@ document.getElementById("severity").addEventListener("input", () => {
   document.getElementById("severity-value").textContent = document.getElementById("severity").value;
 });
 
+// turns the check-in into a normal chat question
 document.getElementById("checkin-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const details = document.getElementById("details").value.trim();
@@ -132,6 +143,7 @@ document.getElementById("checkin-form").addEventListener("submit", (event) => {
   document.getElementById("chat-input").focus();
 });
 
+// ---- API key settings popup ----
 const settings = document.getElementById("settings");
 
 document.getElementById("open-settings").addEventListener("click", () => {

@@ -1,6 +1,8 @@
 // dashboard page - stats, charts and recent workouts
 const { el } = FC;
 
+// ---- main render ----
+// empty state if there's no data, otherwise fill in every card
 function render() {
   const workouts = FC.load();
   const hasData = workouts.length > 0;
@@ -36,6 +38,8 @@ function render() {
   renderBests(workouts);
 }
 
+// ---- strength progress chart ----
+// exercise dropdown, most logged first
 function renderProgressPicker(workouts) {
   const select = document.getElementById("progress-exercise");
   const previous = select.value;
@@ -75,6 +79,7 @@ function renderProgress() {
     : "Log this exercise again to see a trend.";
 }
 
+// ---- recent workouts ----
 function renderRecent(days) {
   document.getElementById("recent").replaceChildren(...days.slice(0, 5).map((day) => {
     const total = day.entries.reduce((sum, entry) => sum + FC.volume(entry), 0);
@@ -88,12 +93,14 @@ function renderRecent(days) {
   }));
 }
 
+// ---- next workout tip (uses Coach.nextWorkout) ----
 function renderTip(workouts) {
   const next = Coach.nextWorkout(workouts);
   document.getElementById("tip-text").textContent = `Train ${next.group.toLowerCase()} next, because ${next.reason}.`;
   document.getElementById("tip-list").replaceChildren(...next.exercises.map((line) => el("li", {}, line)));
 }
 
+// ---- personal bests table ----
 function renderBests(workouts) {
   const bests = [...FC.personalBests(workouts).values()]
     .filter((entry) => entry.weight > 0)
@@ -106,6 +113,7 @@ function renderBests(workouts) {
   )));
 }
 
+// ---- event listeners ----
 document.getElementById("progress-exercise").addEventListener("change", renderProgress);
 document.getElementById("load-sample").addEventListener("click", () => {
   FC.loadSample();

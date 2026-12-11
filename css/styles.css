@@ -1,4 +1,5 @@
-/* Design tokens: black and blue theme */
+/* ---- Colors and sizes (black and blue theme) ---- */
+/* every color is set once here, the rest of the file uses var(--name) */
 :root {
   color-scheme: dark;
   --bg: #05070b;
@@ -23,7 +24,7 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* Base */
+/* ---- Base: page defaults, fonts, headings, links ---- */
 *,
 *::before,
 *::after {
@@ -64,11 +65,13 @@ a { color: var(--accent-strong); }
 ul,
 ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
 
+/* outline when you tab through the page with the keyboard */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
+/* hidden on screen but still read by screen readers (used for some labels) */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -80,7 +83,8 @@ ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
 
 .muted { color: var(--muted); }
 
-/* Layout */
+/* ---- Layout: page width, grids, footer ---- */
+/* centers the content and keeps it from getting too wide */
 .container {
   width: min(1100px, 100% - 2rem);
   margin-inline: auto;
@@ -106,6 +110,7 @@ main {
   max-width: 60ch;
 }
 
+/* CSS grid used for the card layouts */
 .grid {
   display: grid;
   gap: var(--space);
@@ -113,6 +118,7 @@ main {
 
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 
+/* space between items stacked in a column */
 .stack > * + * { margin-top: var(--space); }
 
 .site-footer {
@@ -129,7 +135,8 @@ main {
   gap: 0.5rem 1.5rem;
 }
 
-/* Header / navigation */
+/* ---- Header and navigation bar ---- */
+/* sticky so it stays at the top when you scroll */
 .site-header {
   position: sticky;
   top: 0;
@@ -195,12 +202,13 @@ main {
   color: var(--text);
 }
 
+/* highlights the page you're on */
 .nav a[aria-current="page"] {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
-/* Components */
+/* ---- Shared pieces: cards, buttons, form fields, badges, tables, popup ---- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -220,6 +228,7 @@ main {
 
 .card-head h2 { margin: 0; }
 
+/* main blue button, the classes below are the other button styles */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -314,6 +323,7 @@ textarea { resize: vertical; }
   color: var(--warn);
 }
 
+/* message shown when there's nothing to show yet */
 .empty {
   padding: 2rem 1rem;
   border: 1px dashed var(--border);
@@ -353,6 +363,7 @@ tbody tr:last-child td { border-bottom: 0; }
   font-variant-numeric: tabular-nums;
 }
 
+/* the API key settings popup */
 dialog {
   width: min(460px, 100% - 2rem);
   padding: 1.5rem;
@@ -372,7 +383,8 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   margin-top: 1rem;
 }
 
-/* Dashboard */
+/* ---- Dashboard page ---- */
+/* the welcome banner at the top */
 .hero {
   display: flex;
   flex-wrap: wrap;
@@ -405,6 +417,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   color: var(--text);
 }
 
+/* the 4 stat cards in a row */
 .stats {
   grid-template-columns: repeat(4, 1fr);
   margin-bottom: var(--space);
@@ -434,6 +447,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   font-size: 0.85rem;
 }
 
+/* the bar and line charts (svg drawn by charts.js) */
 .chart svg {
   display: block;
   width: 100%;
@@ -447,6 +461,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
 .chart .gridline { stroke: var(--border); stroke-width: 1; }
 .chart text { fill: var(--muted); font-size: 15px; font-family: var(--font); }
 
+/* recent workouts list */
 .session-list {
   margin: 0;
   padding: 0;
@@ -470,7 +485,8 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   border-left: 4px solid var(--accent);
 }
 
-/* Workout log */
+/* ---- Workout log page ---- */
+/* form on the left, history on the right */
 .log-layout {
   grid-template-columns: minmax(280px, 340px) 1fr;
   align-items: start;
@@ -487,6 +503,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   gap: 0.75rem;
 }
 
+/* red message when validation fails */
 .form-error {
   min-height: 1.3em;
   margin: 0;
@@ -494,6 +511,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   font-size: 0.875rem;
 }
 
+/* one card per day in the history */
 .day-card h3 {
   display: flex;
   flex-wrap: wrap;
@@ -508,6 +526,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   font-weight: 600;
 }
 
+/* the X delete button */
 .icon-btn {
   padding: 0.2rem 0.5rem;
   border: 0;
@@ -523,7 +542,8 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   color: var(--danger);
 }
 
-/* Assistant */
+/* ---- AI assistant page (chat) ---- */
+/* chat on the left, injury check-in on the right */
 .assistant-layout {
   grid-template-columns: 1fr minmax(260px, 320px);
   align-items: start;
@@ -547,6 +567,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   border-bottom: 1px solid var(--border);
 }
 
+/* the scrolling message area */
 .chat-log {
   flex: 1;
   display: flex;
@@ -556,6 +577,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   overflow-y: auto;
 }
 
+/* chat bubbles: coach on the left, user on the right, notes in gray */
 .msg {
   max-width: 85%;
   padding: 0.7rem 0.95rem;
@@ -587,6 +609,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   font-size: 0.85rem;
 }
 
+/* the three blinking dots while the coach is "typing" */
 .typing span {
   display: inline-block;
   width: 7px;
@@ -605,6 +628,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   40% { opacity: 1; }
 }
 
+/* suggestion buttons, also used for the library filters */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -642,7 +666,8 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   color: var(--muted);
 }
 
-/* Exercise library */
+/* ---- Exercise library page ---- */
+/* search box and muscle group buttons */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -657,6 +682,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
 
 .toolbar .chips { padding: 0; }
 
+/* fits as many 300px cards per row as there's room for */
 .library-grid {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   align-items: start;
@@ -671,6 +697,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   margin-bottom: 0.6rem;
 }
 
+/* the "How to do it" dropdown on each card */
 .exercise details {
   margin-top: 0.5rem;
   border-top: 1px solid var(--border);
@@ -697,7 +724,8 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   margin-top: 0.9rem;
 }
 
-/* Responsive */
+/* ---- Responsive: smaller screens ---- */
+/* tablets: two column layouts become one column */
 @media (max-width: 860px) {
   .grid-2,
   .log-layout,
@@ -710,6 +738,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   .log-form { position: static; }
 }
 
+/* phones: nav stacks under the logo and scrolls sideways */
 @media (max-width: 640px) {
   .header-inner {
     flex-direction: column;
@@ -730,6 +759,7 @@ dialog::backdrop { background: rgb(0 0 0 / 50%); }
   .msg { max-width: 94%; }
 }
 
+/* turns off animations for people who have that set in their system settings */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

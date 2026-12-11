@@ -2,6 +2,8 @@
 const { el } = FC;
 const form = document.getElementById("log-form");
 
+// ---- form setup ----
+// autocomplete list and today's date
 document.getElementById("exercise-options").replaceChildren(...EXERCISES.map((ex) => el("option", { value: ex.name })));
 document.getElementById("date").value = FC.today();
 document.getElementById("date").max = FC.today();
@@ -13,6 +15,8 @@ if (preset) {
   document.getElementById("sets").focus();
 }
 
+// ---- validation ----
+// returns an error message, or "" if the entry is fine
 function validate(entry) {
   if (!entry.date) return "Choose a date.";
   if (entry.date > FC.today()) return "The date cannot be in the future.";
@@ -23,6 +27,7 @@ function validate(entry) {
   return "";
 }
 
+// ---- saving a workout ----
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const typed = document.getElementById("exercise").value.trim();
@@ -48,6 +53,7 @@ form.addEventListener("submit", (event) => {
   render();
 });
 
+// ---- workout history ----
 function render() {
   const workouts = FC.load();
   const filter = document.getElementById("filter");
@@ -69,6 +75,7 @@ function render() {
   document.getElementById("history").replaceChildren(...days.map((day) => dayCard(day, bests)));
 }
 
+// one card per day with a table of that day's exercises
 function dayCard(day, bests) {
   const total = day.entries.reduce((sum, entry) => sum + FC.volume(entry), 0);
   const rows = day.entries.map((entry) => {
@@ -108,6 +115,7 @@ function dayCard(day, bests) {
   );
 }
 
+// ---- event listeners ----
 document.getElementById("filter").addEventListener("change", render);
 document.getElementById("clear").addEventListener("click", () => {
   if (confirm("Delete every logged workout? This cannot be undone.")) {

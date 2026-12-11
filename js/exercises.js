@@ -327,4 +327,5 @@ const EXERCISES = [
   }
 ];
 
+// used for the library filter and the next workout suggestion
 const MUSCLE_GROUPS = ["Chest", "Back", "Legs", "Shoulders", "Arms", "Core"];

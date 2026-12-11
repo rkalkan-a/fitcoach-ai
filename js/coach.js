@@ -3,6 +3,8 @@ const Coach = (() => {
   const KEY_STORAGE = "fitcoach.apiKey";
   const MODEL = "claude-opus-5-5";
 
+  // ---- injury data ----
+  // what to skip and what to do instead for each body part
   const BODY_AREAS = {
     shoulder: {
       words: ["shoulder", "rotator"],
@@ -54,9 +56,12 @@ const Coach = (() => {
     }
   };
 
+  // pain words = injury question, red flags = tell them to see a doctor
   const PAIN_WORDS = /\b(hurt|hurts|hurting|pain|painful|sore|soreness|injur\w*|ache|aches|aching|tweak\w*|strain\w*|sprain\w*|pinch\w*|tight|stiff)\b/i;
   const RED_FLAGS = /\b(numb\w*|tingl\w*|swollen|swelling|pop|popped|popping|sharp|can'?t (move|walk|lift)|shooting)\b/i;
 
+  // ---- reading the message ----
+  // finds the exercise in the message. longest name wins so "romanian deadlift" beats "deadlift"
   function findExercise(text) {
     const lower = text.toLowerCase();
     let best = null;
@@ -69,6 +74,7 @@ const Coach = (() => {
     return best ? best.exercise : null;
   }
 
+  // which body part they mentioned
   function findArea(text) {
     const lower = text.toLowerCase();
     for (const [area, info] of Object.entries(BODY_AREAS)) {
@@ -77,11 +83,13 @@ const Coach = (() => {
     return null;
   }
 
+  // gets the pain number from "4/10" or "4 out of 10"
   function findSeverity(text) {
     const match = text.match(/(\d{1,2})\s*(?:\/|out of)\s*10/i);
     return match ? Math.min(10, Number(match[1])) : null;
   }
 
+  // most recent time they logged this exercise
   function lastEntry(workouts, exerciseName) {
     return workouts
       .filter((entry) => entry.exercise === exerciseName)
@@ -92,7 +100,9 @@ const Coach = (() => {
     return items.map((item) => `- ${item}`).join("\n");
   }
 
+  // ---- next workout suggestion ----
   // suggests the muscle group that has gone the longest without training
+  // then adds 5 lb to last time's weight
   function nextWorkout(workouts) {
     const lastTrained = {};
     for (const entry of workouts) {
@@ -120,6 +130,8 @@ const Coach = (() => {
     return { group: target.group, reason, exercises };
   }
 
+  // ---- answers ----
+  // injury: warning first if it's serious, then what to skip and what to do instead
   function injuryAnswer(text) {
     const area = findArea(text);
     const severity = findSeverity(text);
@@ -153,6 +165,7 @@ const Coach = (() => {
     return parts.join("\n\n");
   }
 
+  // how to do an exercise, plus their last logged session for it
   function formAnswer(exercise, workouts) {
     const last = lastEntry(workouts, exercise.name);
     const parts = [
@@ -167,11 +180,13 @@ const Coach = (() => {
     return parts.join("\n\n");
   }
 
+  // other exercises for the same muscle group
   function substituteAnswer(exercise) {
     const options = EXERCISES.filter((ex) => ex.group === exercise.group && ex.name !== exercise.name);
     return `Good ${exercise.group.toLowerCase()} alternatives to **${exercise.name}**:\n${list(options.map((ex) => `${ex.name} (${ex.equipment}, ${ex.level.toLowerCase()})`))}\n\nPick one that uses equipment you have and feels comfortable, and keep the sets and reps the same.`;
   }
 
+  // "what should I train next"
   function nextAnswer(workouts) {
     if (!workouts.length) {
       return "You have not logged any workouts yet, so start with a simple full-body session:\n" + list([
@@ -185,6 +200,7 @@ const Coach = (() => {
     return `I would train **${next.group}** next, because ${next.reason}.\n\n${list(next.exercises)}\n\nAdd weight only if every rep last time felt solid.`;
   }
 
+  // workout count, streak, this week's volume and best lifts
   function progressAnswer(workouts) {
     if (!workouts.length) return "There is nothing to review yet. Log a workout and I can summarize your progress.";
     const days = FC.byDay(workouts);
@@ -203,6 +219,7 @@ const Coach = (() => {
     return parts.join("\n\n");
   }
 
+  // same push/pull/legs plan every time
   function planAnswer() {
     return "A simple, effective weekly structure:\n\n" +
       "**3 days a week (great for beginners)**\n" + list([
@@ -216,7 +233,9 @@ const Coach = (() => {
       ]);
   }
 
-  // order matters here - pain questions get checked first
+  // ---- offline coach ----
+  // order matters here - pain questions get checked first.
+  // first rule that matches wins, if nothing matches it lists what it can help with
   function builtInReply(text, workouts) {
     const exercise = findExercise(text);
     if (PAIN_WORDS.test(text) || RED_FLAGS.test(text)) return injuryAnswer(text);
@@ -234,6 +253,8 @@ const Coach = (() => {
     ]);
   }
 
+  // ---- live AI (Claude) ----
+  // api key is saved in localStorage
   function getKey() {
     try { return localStorage.getItem(KEY_STORAGE) || ""; } catch { return ""; }
   }
@@ -245,6 +266,7 @@ const Coach = (() => {
     } catch {}
   }
 
+  // instructions for Claude, including their recent workouts
   function systemPrompt(workouts) {
     const recent = [...workouts]
       .sort((a, b) => b.date.localeCompare(a.date))
@@ -262,6 +284,7 @@ const Coach = (() => {
     ].join("\n\n");
   }
 
+  // sends the chat to the Anthropic API. if it fails, assistant.js uses the offline coach instead
   async function claudeReply(history, workouts) {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",

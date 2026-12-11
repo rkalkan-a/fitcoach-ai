@@ -5,6 +5,7 @@ const Charts = (() => {
   const H = 240;
   const PAD = { top: 16, right: 12, bottom: 30, left: 48 };
 
+  // like el() but svg elements need createElementNS
   function svgEl(tag, attrs = {}, text) {
     const node = document.createElementNS(NS, tag);
     for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
@@ -20,10 +21,12 @@ const Charts = (() => {
     return steps.find((step) => step * power >= value) * power;
   }
 
+  // 1500 -> 1.5k
   function compact(value) {
     return value >= 1000 ? `${+(value / 1000).toFixed(1)}k` : String(Math.round(value));
   }
 
+  // gridlines and y axis numbers
   function frame(container, label, max) {
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
     const plotH = H - PAD.top - PAD.bottom;
@@ -38,6 +41,7 @@ const Charts = (() => {
     return { svg, plotH, plotW: W - PAD.left - PAD.right };
   }
 
+  // ---- bar chart (weekly volume) ----
   function bar(container, data, label, unit = "") {
     const max = niceMax(Math.max(...data.map((d) => d.value)));
     const { svg, plotH, plotW } = frame(container, label, max);
@@ -56,6 +60,7 @@ const Charts = (() => {
     });
   }
 
+  // ---- line chart (strength over time) ----
   function line(container, data, label, unit = "") {
     const max = niceMax(Math.max(...data.map((d) => d.value)));
     const { svg, plotH, plotW } = frame(container, label, max);

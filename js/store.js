@@ -2,6 +2,8 @@
 const FC = (() => {
   const KEY = "fitcoach.workouts.v1";
 
+  // ---- saving and loading workouts ----
+  // everything is stored in localStorage as one JSON array
   function load() {
     try {
       const list = JSON.parse(localStorage.getItem(KEY));
@@ -18,6 +20,7 @@ const FC = (() => {
     }
   }
 
+  // each entry gets a random id so it can be deleted later
   function add(entry) {
     const list = load();
     list.push({ ...entry, id: `${Date.now()}-${Math.random().toString(16).slice(2, 8)}` });
@@ -32,6 +35,8 @@ const FC = (() => {
     save([]);
   }
 
+  // ---- date helpers ----
+  // dates are saved as YYYY-MM-DD strings
   function toISO(date) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
@@ -62,6 +67,8 @@ const FC = (() => {
     return Math.round((fromISO(today()) - fromISO(iso)) / 86400000);
   }
 
+  // ---- stats ----
+  // volume = sets x reps x weight
   function volume(entry) {
     return entry.sets * entry.reps * entry.weight;
   }
@@ -75,6 +82,7 @@ const FC = (() => {
     return match ? match.group : null;
   }
 
+  // groups entries by date, newest day first
   function byDay(list) {
     const days = new Map();
     for (const entry of list) {
@@ -86,6 +94,7 @@ const FC = (() => {
       .map(([date, entries]) => ({ date, entries }));
   }
 
+  // heaviest entry for each exercise
   function personalBests(list) {
     const bests = new Map();
     for (const entry of list) {
@@ -95,6 +104,7 @@ const FC = (() => {
     return bests;
   }
 
+  // total volume for each of the last few weeks (bar chart)
   function weeklyVolume(list, count = 8) {
     const thisWeek = weekStart(new Date());
     const weeks = [];
@@ -114,6 +124,7 @@ const FC = (() => {
     }));
   }
 
+  // counts back one week at a time until a week has no workouts
   function weekStreak(list) {
     const trained = new Set(list.map((entry) => weekStart(fromISO(entry.date)).getTime()));
     const cursor = weekStart(new Date());
@@ -126,6 +137,7 @@ const FC = (() => {
     return streak;
   }
 
+  // ---- sample data ----
   // fake push/pull/legs data for the demo button
   function loadSample() {
     const plan = [
@@ -136,9 +148,9 @@ const FC = (() => {
     const list = [];
     const now = fromISO(today());
     const firstMonday = weekStart(now);
-    firstMonday.setDate(firstMonday.getDate() - 5 * 7);
+    firstMonday.setDate(firstMonday.getDate() - 7 * 7);
 
-    for (let week = 0; week < 6; week++) {
+    for (let week = 0; week < 8; week++) {
       for (const day of plan) {
         const date = new Date(firstMonday);
         date.setDate(date.getDate() + week * 7 + day.offset);
@@ -159,6 +171,7 @@ const FC = (() => {
     save(list);
   }
 
+  // ---- DOM helper ----
   // shortcut for creating elements: el("p", { class: "muted" }, "text")
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
